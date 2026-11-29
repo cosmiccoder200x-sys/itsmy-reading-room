@@ -1,11 +1,35 @@
-# itsmy-reading-room
-Open the reading room, select a guide, and choose a reading mode. Browse as a guest or use My account to generate a private reading key. Save it for cross-device sign-in. Guest progress is copied when creating an account. The key is a bearer credential; keep it private. No email recovery is configured.
+# Marginalia
 
-## Replit or local
-Install Python 3.11+ and pip install -r requirements.txt, then run python app.py. The .replit run command does both steps. The Flask edition stores data in reading.sqlite3; keep this file on a persistent disk. Set MARGINALIA_DB to change the path. Production and local libraries are separate.
+A single-owner reading companion with 21 guides and 255 ideas, indexed by topic and situation. The guide inventory comes from the earlier Marginalia project at commit `396d2721860b7d1cde94df0e21d0eb8cbb8db442`. Entries with uncertain titles or editions keep their topic-guide labels. Examples and takeaways are editorial adaptations.
 
-## Administrator
-Create a reading account on your own deployment. Compute SHA-256 of your reading key locally (Python: import hashlib,getpass; print(hashlib.sha256(getpass.getpass().strip().encode()).hexdigest())). In your private D1 console or local SQLite administration tool, run UPDATE readers SET admin=1 WHERE id='YOUR_HASH'; refresh My account and select Edit guides. Never paste the reading key into the SQL console. No default admin password exists.
+## Reading features
+
+- Search the catalog by title, author, topic, or situation.
+- Use the 2-, 5-, or 15-minute reading modes, or compare advice across books.
+- Save favorite books and ideas, mark advice as tried, and resume reading on another device when signed in to the same Sites account.
+- Use the responsive reading layout and light or dark theme.
 
 ## Hosted edition
-worker.js runs the same reading UI and API on Cloudflare Workers with the DB binding to a D1 database initialized with schema.sql. All source files are available from the download. The live packaging layer adds the downloadable archive. Topic guides mark unidentified editions. Where linked, library searches are catalog aids, not evidence reviews.
+
+Sites gates access with your ChatGPT account. The Worker uses the authenticated account ID for favorites, saved ideas, tried ideas, and reading position in its D1 database. The owner can edit summaries, takeaways, and practical actions via **Edit guides**. The owner email is configured as the runtime secret `MARGINALIA_ADMIN_EMAIL`.
+
+Build with Node 24 using `npm run build` and run `npm test` to check the Worker against an in-memory SQLite database. The build embeds the shared web UI and catalog in the Worker. For local UI preview use `npm run dev`. It uses a simulated local-only identity and an in-memory database.
+
+## Flask on Replit or locally
+
+Choose private visibility for the Replit workspace. Set these values in Replit Secrets or your local environment:
+
+| Variable | Value |
+| --- | --- |
+| `MARGINALIA_PASSWORD` | A unique password of 16 or more characters |
+| `MARGINALIA_SECRET` | A random session-signing secret of at least 32 characters |
+| `MARGINALIA_SECURE_COOKIE` | Set to `1` when serving over HTTPS |
+| `MARGINALIA_DB` | Optional SQLite path, preferably on a persistent disk |
+
+Run with the configured Replit Run button. Locally, run `python -m pip install -r requirements.txt` followed by `python app.py`, then open `http://localhost:3000`. The owner can manage guides after signing in. The Flask and Sites editions use distinct databases.
+
+Shared files are in `web/` and `books.json`. The Worker handler is in `worker/`, and the database schema is in `drizzle/`.
+
+## Earlier Cloudflare deployment
+
+The root-level `worker.js`, `schema.sql`, `index.html`, `app.js`, and `style.css` are retained for the earlier Cloudflare edition. The current build uses `worker/index.js`, `drizzle/`, and `web/`. The Sites project identity and runtime secrets are managed in the private Sites deployment.
