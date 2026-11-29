@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Your private reading room for book guides, memorable advice, and practical exercises.">
+  <title>Marginalia</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="#home"><img width="36" height="36" src="/icon.svg" alt=""><span>Marginalia</span></a>
+      <nav id="navigation" aria-label="Main navigation"></nav>
+      <div class="top-actions">
+        <a id="edit-guides" class="quiet" href="#admin" hidden>Edit guides</a>
+        <button id="theme" class="icon-btn" type="button" aria-label="Switch theme"></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" aria-busy="true"><p class="loading">Opening your reading room…</p></main>
+  <footer class="site-footer"><span>Marginalia</span><a href="#home">Reading room</a></footer>
+  <div class="toast" role="status" id="notice"></div>
+  <noscript>Enable JavaScript to search your library and open a guide.</noscript>
+</body>
+</html>

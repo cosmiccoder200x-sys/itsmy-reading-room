@@ -88,7 +88,19 @@
         "A testable question carries learning into the next session.",
         "Turn one surprise into a prediction."
       ]
-    ]
+    ],
+    "theme": "Pressure & focus",
+    "takeaway": "Describe the error before you judge it.",
+    "action": "After a failed test, write down the input, expected output and actual output. Choose one cue to focus on during your next attempt.",
+    "tags": [
+      "focus",
+      "overthinking",
+      "contest pressure",
+      "debugging",
+      "self-talk",
+      "feedback"
+    ],
+    "topicGuide": false
   },
   {
     "id": 1,
@@ -179,7 +191,18 @@
         "Real users give independent judgment a meaningful test.",
         "Watch someone use your feature without instructions."
       ]
-    ]
+    ],
+    "theme": "Apprenticeship",
+    "takeaway": "Get close enough to good work to see how it is done.",
+    "action": "Pick a strong repository in a skill you want to learn. Rebuild one small feature, then compare your decisions to the original.",
+    "tags": [
+      "skills",
+      "mentor",
+      "career",
+      "deliberate practice",
+      "craft"
+    ],
+    "topicGuide": false
   },
   {
     "id": 2,
@@ -270,7 +293,19 @@
         "Persistence has an opportunity cost.",
         "Set a checkpoint and name the evidence that would justify continuing."
       ]
-    ]
+    ],
+    "theme": "Persistence",
+    "takeaway": "Keep the goal steady while you change the method.",
+    "action": "Pick a goal that still matters. Try a different approach for one week and decide beforehand what evidence would justify continuing.",
+    "tags": [
+      "grit",
+      "quit",
+      "perseverance",
+      "effort",
+      "practice",
+      "purpose"
+    ],
+    "topicGuide": false
   },
   {
     "id": 3,
@@ -292,7 +327,19 @@
       "Trace the system behind a convenient culprit",
       "When urgency rises, identify one fact worth checking"
     ],
-    "source": "https://www.gapminder.org/factfulness/instincts/"
+    "source": "https://www.gapminder.org/factfulness/instincts/",
+    "theme": "Data literacy",
+    "takeaway": "Before sharing a dramatic number, look for its denominator.",
+    "action": "Find a statistic in a headline. Rewrite it as a rate and compare it with the previous year.",
+    "tags": [
+      "charts",
+      "bias",
+      "denominator",
+      "statistics",
+      "trends",
+      "world"
+    ],
+    "topicGuide": false
   },
   {
     "id": 4,
@@ -314,7 +361,19 @@
       "Calculate what an obligation costs in attention",
       "Define what enough would look like for one goal"
     ],
-    "source": "https://www.navalmanack.com/"
+    "source": "https://www.navalmanack.com/",
+    "theme": "Judgment & leverage",
+    "takeaway": "Protect time for work that can keep creating value.",
+    "action": "List three recurring tasks. Choose one to document, automate or turn into a reusable asset this week.",
+    "tags": [
+      "wealth",
+      "career",
+      "leverage",
+      "time",
+      "decision",
+      "opportunity cost"
+    ],
+    "topicGuide": false
   },
   {
     "id": 5,
@@ -336,7 +395,18 @@
       "Ask another person to redraw your explanation",
       "Circle the missing fact the sketch reveals"
     ],
-    "source": "https://www.penguinrandomhouse.com/books/300247/the-back-of-the-napkin-expanded-edition-by-dan-roam/9781591842699/"
+    "source": "https://www.penguinrandomhouse.com/books/300247/the-back-of-the-napkin-expanded-edition-by-dan-roam/9781591842699/",
+    "theme": "Visual thinking",
+    "takeaway": "Give the problem a shape that someone else can inspect.",
+    "action": "Sketch a confusing process in four boxes. Ask someone to point to the first step that seems unclear.",
+    "tags": [
+      "sketch",
+      "diagrams",
+      "presentation",
+      "communication",
+      "design"
+    ],
+    "topicGuide": false
   },
   {
     "id": 6,
@@ -358,7 +428,19 @@
       "Keep descriptive explanations separate from ethical judgments",
       "Revise the hypothesis when predictions repeatedly fail"
     ],
-    "source": "https://openlibrary.org/search?q=Evolutionary%20Psychology%20"
+    "source": "https://openlibrary.org/search?q=Evolutionary%20Psychology%20",
+    "theme": "Behavior & evidence",
+    "takeaway": "Ask what would prove the explanation wrong.",
+    "action": "Pick one claim about human behavior. Write one prediction from an evolutionary explanation and one from a cultural explanation.",
+    "tags": [
+      "evolution",
+      "research",
+      "hypothesis",
+      "behavior",
+      "culture",
+      "bias"
+    ],
+    "topicGuide": true
   },
   {
     "id": 7,
@@ -380,7 +462,18 @@
       "Discuss different preferences without assigning blame",
       "Afterward ask what felt comfortable to repeat"
     ],
-    "source": "https://openlibrary.org/search?q=Slow%20Sex%20"
+    "source": "https://openlibrary.org/search?q=Slow%20Sex%20",
+    "theme": "Intimacy & communication",
+    "takeaway": "Make it easy for someone to tell you what feels comfortable.",
+    "action": "Choose a calm moment for a conversation about boundaries and preferences. Ask how your partner would like you to check in.",
+    "tags": [
+      "consent",
+      "boundaries",
+      "relationships",
+      "comfort",
+      "attention"
+    ],
+    "topicGuide": true
   },
   {
     "id": 8,
@@ -402,7 +495,18 @@
       "Repair a misstep with one specific action",
       "Review a week of observations for patterns"
     ],
-    "source": "https://www.hachetteindia.com/Home/bookdetails/Info/9781409197744/how-to-do-the-work"
+    "source": "https://www.hachetteindia.com/Home/bookdetails/Info/9781409197744/how-to-do-the-work",
+    "theme": "Habits & self-awareness",
+    "takeaway": "A pattern you can name is easier to observe.",
+    "action": "During one recurring situation, record the trigger, your usual response and one small alternative to try next time.",
+    "tags": [
+      "habits",
+      "patterns",
+      "journaling",
+      "emotions",
+      "reflection"
+    ],
+    "topicGuide": false
   },
   {
     "id": 9,
@@ -424,7 +528,18 @@
       "Distinguish a personal account from causal evidence",
       "Name one structural change that could ease the load"
     ],
-    "source": "https://drgabormate.com/book/the-myth-of-normal/"
+    "source": "https://drgabormate.com/book/the-myth-of-normal/",
+    "theme": "Stress & environment",
+    "takeaway": "Look at the setting as well as the person.",
+    "action": "Identify one repeated pressure in your week. Change one condition around it and see whether the pressure changes.",
+    "tags": [
+      "stress",
+      "workplace",
+      "culture",
+      "social support",
+      "boundaries"
+    ],
+    "topicGuide": false
   },
   {
     "id": 10,
@@ -446,7 +561,18 @@
       "Distinguish family stories from proof of cause",
       "Bring recurring impairments and concrete examples to a qualified clinician"
     ],
-    "source": "https://www.nimh.nih.gov/health/topics/attention-deficit-hyperactivity-disorder-adhd"
+    "source": "https://www.nimh.nih.gov/health/topics/attention-deficit-hyperactivity-disorder-adhd",
+    "theme": "Attention & structure",
+    "takeaway": "Make the task easier to start.",
+    "action": "Rewrite one stalled task as a visible first action that takes under two minutes. Put the needed materials within reach.",
+    "tags": [
+      "attention",
+      "ADHD",
+      "distraction",
+      "environment",
+      "focus"
+    ],
+    "topicGuide": false
   },
   {
     "id": 11,
@@ -468,7 +594,18 @@
       "Check independent evidence for a proposed treatment",
       "Let the person set the pace of a support conversation"
     ],
-    "source": "https://www.nimh.nih.gov/health/topics/post-traumatic-stress-disorder-ptsd"
+    "source": "https://www.nimh.nih.gov/health/topics/post-traumatic-stress-disorder-ptsd",
+    "theme": "Trauma & recovery",
+    "takeaway": "Keep choice and pacing in the hands of the person affected.",
+    "action": "List the kinds of practical support you would feel comfortable accepting during a difficult period. Share only what you choose.",
+    "tags": [
+      "trauma",
+      "safety",
+      "recovery",
+      "support",
+      "agency"
+    ],
+    "topicGuide": false
   },
   {
     "id": 12,
@@ -490,7 +627,18 @@
       "Discuss how expectations vary between generations",
       "Choose one expectation to keep or revise"
     ],
-    "source": "https://openlibrary.org/search?q=The%20Cost%20of%20Being%20a%20Man%20"
+    "source": "https://openlibrary.org/search?q=The%20Cost%20of%20Being%20a%20Man%20",
+    "theme": "Masculinity & expectations",
+    "takeaway": "Check whose rules you are following.",
+    "action": "Write down one expectation about being a man. Identify who taught it to you and whether it helps in a specific situation.",
+    "tags": [
+      "masculinity",
+      "gender",
+      "expectations",
+      "help",
+      "social roles"
+    ],
+    "topicGuide": true
   },
   {
     "id": 13,
@@ -512,7 +660,18 @@
       "Try a quiet period without an audience",
       "Translate one abstract value into a daily choice"
     ],
-    "source": "https://openlibrary.org/search?q=The%20Book%20of%20Man%20Osho"
+    "source": "https://openlibrary.org/search?q=The%20Book%20of%20Man%20Osho",
+    "theme": "Identity & roles",
+    "takeaway": "Notice the role you reach for under pressure.",
+    "action": "Recall a conversation where you felt you had to project a particular image. Describe how you would respond if you felt free to set that image aside.",
+    "tags": [
+      "identity",
+      "awareness",
+      "philosophy",
+      "roles",
+      "masculinity"
+    ],
+    "topicGuide": false
   },
   {
     "id": 14,
@@ -534,7 +693,18 @@
       "Repair a misunderstanding by naming your part",
       "Revisit a communication agreement as needs change"
     ],
-    "source": "https://openlibrary.org/search?q=Men%20Are%20from%20Mars%2C%20Women%20Are%20from%20Venus%20John%20Gray"
+    "source": "https://openlibrary.org/search?q=Men%20Are%20from%20Mars%2C%20Women%20Are%20from%20Venus%20John%20Gray",
+    "theme": "Conflict & listening",
+    "takeaway": "Ask what kind of support the other person wants.",
+    "action": "The next time someone vents, ask whether they want listening, help making a decision or space.",
+    "tags": [
+      "communication",
+      "conflict",
+      "relationships",
+      "listening",
+      "empathy"
+    ],
+    "topicGuide": false
   },
   {
     "id": 15,
@@ -556,7 +726,18 @@
       "Adjust a plan when assumptions fail",
       "Review which outcome was achieved with the least waste"
     ],
-    "source": "https://openlibrary.org/search?q=The%20Art%20of%20War%20Sun%20Tzu"
+    "source": "https://openlibrary.org/search?q=The%20Art%20of%20War%20Sun%20Tzu",
+    "theme": "Planning & strategy",
+    "takeaway": "Set the conditions for a good decision before you commit.",
+    "action": "Before joining a project, write its objective, biggest constraint and a lower-cost route to the same result.",
+    "tags": [
+      "strategy",
+      "competition",
+      "planning",
+      "resources",
+      "timing"
+    ],
+    "topicGuide": false
   },
   {
     "id": 16,
@@ -578,7 +759,18 @@
       "Set a stopping condition before fatigue peaks",
       "Record what helped you act despite uncertainty"
     ],
-    "source": "https://openlibrary.org/search?q=Sisu%20"
+    "source": "https://openlibrary.org/search?q=Sisu%20",
+    "theme": "Resolve & recovery",
+    "takeaway": "Decide when a final effort is worth the recovery cost.",
+    "action": "For a difficult task, set one extra attempt, a stopping point and a recovery period in advance.",
+    "tags": [
+      "perseverance",
+      "adversity",
+      "recovery",
+      "courage",
+      "limits"
+    ],
+    "topicGuide": true
   },
   {
     "id": 17,
@@ -600,7 +792,19 @@
       "Choose when a public response is necessary",
       "Weigh the long-term trust cost of a short-term advantage"
     ],
-    "source": "https://www.penguinrandomhouse.com/authors/243460/robert-greene/"
+    "source": "https://www.penguinrandomhouse.com/authors/243460/robert-greene/",
+    "theme": "Power & incentives",
+    "takeaway": "Trace who can make the decision and what they value.",
+    "action": "Before a proposal, map who decides, who is affected and which outcomes they want. Make your trade-offs explicit.",
+    "tags": [
+      "influence",
+      "power",
+      "politics",
+      "incentives",
+      "status",
+      "reputation"
+    ],
+    "topicGuide": false
   },
   {
     "id": 18,
@@ -622,7 +826,18 @@
       "Keep independent friendships and sources of perspective",
       "Practice making an invitation easy to decline"
     ],
-    "source": "https://www.penguinrandomhouse.com/authors/243460/robert-greene/"
+    "source": "https://www.penguinrandomhouse.com/authors/243460/robert-greene/",
+    "theme": "Influence & agency",
+    "takeaway": "Leave people a clear and comfortable way to say no.",
+    "action": "Review a persuasive message you wrote. Remove one line that applies pressure and make the real choice clear.",
+    "tags": [
+      "persuasion",
+      "consent",
+      "agency",
+      "boundaries",
+      "power"
+    ],
+    "topicGuide": false
   },
   {
     "id": 19,
@@ -644,7 +859,18 @@
       "Use curiosity to interrupt a defensive reaction",
       "Distinguish empathy from certainty about another mind"
     ],
-    "source": "https://www.penguinrandomhouse.com/authors/243460/robert-greene/"
+    "source": "https://www.penguinrandomhouse.com/authors/243460/robert-greene/",
+    "theme": "Motives & behavior",
+    "takeaway": "Look for a pattern before assigning a motive.",
+    "action": "Take one social interaction you keep replaying. Write two possible explanations and one observable clue for each.",
+    "tags": [
+      "empathy",
+      "motives",
+      "psychology",
+      "projection",
+      "patterns"
+    ],
+    "topicGuide": false
   },
   {
     "id": 20,
@@ -666,6 +892,17 @@
       "Name the differences that weaken an analogy",
       "State the lesson with explicit conditions"
     ],
-    "source": "https://openlibrary.org/search?q=The%20Greatest%20Lessons%20of%20History%20"
+    "source": "https://openlibrary.org/search?q=The%20Greatest%20Lessons%20of%20History%20",
+    "theme": "History & context",
+    "takeaway": "Compare conditions before borrowing a lesson.",
+    "action": "Pick a historical analogy used in an argument. Make two columns of conditions then and now, and circle the differences that matter.",
+    "tags": [
+      "history",
+      "context",
+      "judgment",
+      "comparison",
+      "sources"
+    ],
+    "topicGuide": true
   }
 ]

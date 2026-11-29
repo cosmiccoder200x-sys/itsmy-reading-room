@@ -1,131 +1,172 @@
-import hashlib
+"""Single-owner Flask edition for local use or Replit."""
+
+import hmac
 import json
 import os
-import secrets
 import sqlite3
-import time
 from pathlib import Path
 
-from flask import Flask, abort, g, jsonify, request, send_from_directory
+from flask import Flask, g, jsonify, redirect, request, send_from_directory, session
 
 ROOT = Path(__file__).resolve().parent
-app = Flask(__name__, static_folder=None)
-app.config['MAX_CONTENT_LENGTH'] = 256_000
-BOOKS = json.loads((ROOT / 'books.json').read_text())
-SCHEMA = (ROOT / 'schema.sql').read_text()
+BOOKS = {book["id"]: book for book in json.loads((ROOT / "books.json").read_text(encoding="utf-8"))}
+SCHEMA = (ROOT / "drizzle/0000_reading_room.sql").read_text(encoding="utf-8")
+FIELDS = ("overview", "takeaway", "action")
+OWNER = "owner"
+ASSETS = {"app.js", "style.css", "icon.svg"}
 
-def db():
-    if 'db' not in g:
-        g.db = sqlite3.connect(os.environ.get('MARGINALIA_DB', ROOT / 'reading.sqlite3'), timeout=15)
+app = Flask(__name__, static_folder=None)
+app.config.update(
+    SECRET_KEY=os.getenv("MARGINALIA_SECRET"),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Strict",
+    SESSION_COOKIE_SECURE=os.getenv("MARGINALIA_SECURE_COOKIE", "0") == "1",
+    MAX_CONTENT_LENGTH=16_000,
+)
+
+
+def database():
+    if "db" not in g:
+        path = os.getenv("MARGINALIA_DB", str(ROOT / "reading.sqlite3"))
+        g.db = sqlite3.connect(path, timeout=10)
         g.db.row_factory = sqlite3.Row
-        g.db.executescript(SCHEMA)
     return g.db
 
+
+def init_database():
+    # This runs at startup, before accepting requests.
+    with app.app_context():
+        database().executescript(SCHEMA.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS "))
+
+
 @app.teardown_appcontext
-def close_db(error):
-    if 'db' in g:
-        g.db.close()
+def close_database(_error):
+    connection = g.pop("db", None)
+    if connection:
+        connection.close()
 
-def digest(value):
-    return hashlib.sha256(value.encode()).hexdigest()
 
-def write(sql, args):
-    db().execute(sql, args)
-    db().commit()
+def problem(text, code):
+    return jsonify(error=text), code
 
-def rows(sql, args=()):
-    return [dict(r) for r in db().execute(sql, args)]
 
-@app.get('/')
-def home():
-    return send_from_directory(ROOT, 'index.html')
+def local_origin():
+    origin = request.headers.get("Origin", "")
+    if origin == request.host_url.rstrip("/"):
+        return True
+    # Replit terminates TLS at its edge and forwards the original Host.
+    return app.config["SESSION_COOKIE_SECURE"] and origin == "https://" + request.host
 
-@app.get('/<file>')
-def asset(file):
-    if file not in ('app.js', 'style.css', 'source.zip'):
-        abort(404)
-    if file == 'source.zip':
-        import io, zipfile
-        from flask import send_file
-        data = io.BytesIO()
-        with zipfile.ZipFile(data, 'w', zipfile.ZIP_DEFLATED) as archive:
-            for name in ('app.py','requirements.txt','.replit','books.json','schema.sql','index.html','app.js','style.css','README.md','worker.js'):
-                path = ROOT / name
-                if path.is_file():
-                    archive.write(path,name)
-        data.seek(0)
-        return send_file(data, as_attachment=True, download_name='marginalia-source.zip')
-    return send_from_directory(ROOT, file)
-
-@app.route('/api/<path:p>', methods=['GET','POST'])
-def api(p):
-    post = request.method == 'POST'
-    if post and (not request.is_json or request.headers.get('Origin','').split('://')[-1] != request.host):
-        return jsonify(error='Invalid origin.'),403
-    body = request.get_json() if post else {}
-    if not isinstance(body,dict):
-        return jsonify(error='Invalid body.'),400
-    sid = digest(request.cookies.get('marginalia',''))
-    now = int(time.time())
-    users = rows('SELECT r.* FROM readers r JOIN sessions s ON s.reader=r.id WHERE s.id=? AND expires>?',(sid,now))
-    u = users[0] if users else {}
-    if p == 'catalog' and not post:
-        catalog = [dict(b) for b in BOOKS]
-        for e in rows('SELECT * FROM edits'):
-            catalog[e['book']].update(json.loads(e['body']))
-        return jsonify([b for b in catalog if b.get('published',True) or u.get('admin')])
-    if post and p in ('create','login'):
-        key = secrets.token_hex(32) if p=='create' else str(body.get('key','')).strip()
-        uid = digest(key)
-        if p == 'create':
-            write('INSERT INTO readers(id) VALUES(?)',(uid,))
-        elif not rows('SELECT id FROM readers WHERE id=?',(uid,)):
-            return jsonify(error='Unknown reading key.'),401
-        session = secrets.token_hex(32)
-        write('INSERT INTO sessions VALUES(?,?,?)',(digest(session),uid,now+2592000))
-        result = jsonify(key=key) if p=='create' else jsonify(ok=True)
-        result.set_cookie('marginalia',session,max_age=2592000,httponly=True,samesite='Strict',secure=request.is_secure or request.headers.get('X-Forwarded-Proto')=='https')
-        return result
-    if post and p=='logout':
-        write('DELETE FROM sessions WHERE id=?',(sid,))
-        result=jsonify(ok=True)
-        result.delete_cookie('marginalia')
-        return result
-    if p=='state' and not post:
-        progress = rows('SELECT book,idea,minutes FROM progress WHERE reader=?',(u.get('id'),))
-        return jsonify(account=bool(u),admin=bool(u.get('admin')),marks=rows('SELECT book,idea,saved,tried FROM marks WHERE reader=?',(u.get('id'),)),progress=next(iter(progress),None))
-    if not u or not post:
-        return jsonify(error='Sign in required.'),401
-    book,idea=body.get('book'),body.get('idea')
-    if type(book) is not int or not 0<=book<len(BOOKS):
-        return jsonify(error='Unknown guide.'),400
-    if p=='admin':
-        if not u['admin']:
-            return jsonify(error='Administrator required.'),403
-        fields=('title','author','overview','example','limit')
-        ideas=body.get('ideas')
-        if any(not isinstance(body.get(k),str) or not 0<len(body[k].strip())<=4000 for k in fields) or not isinstance(ideas,list) or len(ideas)!=len(BOOKS[book]['ideas']) or any(not isinstance(x,str) or not 0<len(x.strip())<=2000 for x in ideas):
-            return jsonify(error='Invalid guide fields.'),400
-        content={k:body[k] for k in fields}
-        content.update(ideas=ideas,published=body.get('published') is not False)
-        write('INSERT OR REPLACE INTO edits VALUES(?,?)',(book,json.dumps(content)))
-    elif type(idea) is not int or not 0<=idea<len(BOOKS[book]['ideas']):
-        return jsonify(error='Unknown idea.'),400
-    elif p=='progress' and body.get('minutes') in (2,5,15):
-        write('INSERT OR REPLACE INTO progress VALUES(?,?,?,?)',(u['id'],book,idea,body['minutes']))
-    elif p=='mark' and body.get('field') in ('saved','tried') and type(body.get('on')) is bool:
-        field=body['field']
-        write(f'INSERT INTO marks(reader,book,idea,{field}) VALUES(?,?,?,?) ON CONFLICT(reader,book,idea) DO UPDATE SET {field}=excluded.{field}',(u['id'],book,idea,int(body['on'])))
-    else:
-        return jsonify(error='Invalid action.'),400
-    return jsonify(ok=True)
 
 @app.after_request
 def private(response):
-    if request.path.startswith('/api/'):
-        response.headers['Cache-Control']='no-store'
-    response.headers['X-Content-Type-Options']='nosniff'
+    response.headers.update({
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "X-Robots-Tag": "noindex, nofollow",
+    })
     return response
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0',port=int(os.environ.get('PORT','3000')))
+
+@app.route("/", methods=["GET", "POST"])
+def home():
+    if session.get("user") == OWNER:
+        return send_from_directory(ROOT / "web", "index.html")
+    error = ""
+    status = 200
+    if request.method == "POST":
+        if not local_origin():
+            return problem("Invalid request origin.", 403)
+        password = os.getenv("MARGINALIA_PASSWORD", "")
+        password_input = request.form.get("password", "")
+        if password and hmac.compare_digest(password_input.encode(), password.encode()):
+            session.clear()
+            session["user"] = OWNER
+            return redirect("/")
+        error, status = '<p role="alert">That password did not match.</p>', 401
+    return (
+        '<!doctype html><html lang="en"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>Sign in · Marginalia</title><link rel="stylesheet" href="/style.css">'
+        '<main><section class="page-head"><h1>Marginalia</h1>'
+        '<p>Sign in to your private reading room.</p></section>'
+        '<form method="post" class="panel login-form"><label for="password">Password</label>'
+        '<input type="password" autocomplete="current-password" id="password" name="password" required>'
+        f'{error}<button class="button primary" type="submit">Sign in</button></form></main>',
+        status,
+    )
+
+
+@app.get("/<asset>")
+def web_asset(asset):
+    if asset not in ASSETS:
+        return problem("Page not found.", 404)
+    return send_from_directory(ROOT / "web", asset)
+
+
+@app.route("/api/<path:route>", methods=["GET", "POST"])
+def api(route):
+    if session.get("user") != OWNER:
+        return problem("Sign in to your private reading room.", 401)
+
+    if route == "library" and request.method == "GET":
+        notes = {row["book_id"]: json.loads(row["body"]) for row in database().execute("SELECT * FROM guide_notes")}
+        records = database().execute("SELECT kind, item, value FROM reading_state WHERE user_id = ?", (OWNER,))
+        state = {f'{row["kind"]}:{row["item"]}': json.loads(row["value"]) for row in records}
+        return jsonify(books=[{**book, **notes.get(book_id, {})} for book_id, book in BOOKS.items()],
+                       state=state, admin=True)
+
+    if route not in ("state", "guide"):
+        return problem("Page not found.", 404)
+    if request.method != "POST":
+        return problem("Method not allowed.", 405)
+    if not local_origin():
+        return problem("Invalid request origin.", 403)
+    if not request.is_json:
+        return problem("Send JSON data.", 415)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return problem("Invalid JSON.", 400)
+
+    book_id = data.get("book")
+    if type(book_id) is not int or book_id not in BOOKS:
+        return problem("Guide unavailable.", 400)
+    if route == "guide":
+        if any(not isinstance(data.get(name), str) or not data[name].strip() or len(data[name]) > 3000 for name in FIELDS):
+            return problem("Enter a summary, takeaway, and action of up to 3,000 characters each.", 400)
+        guide = {name: data[name].strip() for name in FIELDS}
+        with database() as db:
+            db.execute("INSERT INTO guide_notes VALUES (?, ?) ON CONFLICT (book_id) DO UPDATE SET body = excluded.body",
+                       (book_id, json.dumps(guide)))
+        return jsonify(ok=True, guide=guide)
+
+    kind, idea, minutes, on = (data.get(field) for field in ("kind", "idea", "minutes", "on"))
+    valid_idea = type(idea) is int and 0 <= idea < len(BOOKS[book_id]["ideas"])
+    if kind == "progress" and valid_idea and type(minutes) is int and minutes in (2, 5, 15):
+        item, value = "resume", {"book": book_id, "idea": idea, "minutes": minutes}
+    elif kind == "favorite" and type(on) is bool:
+        item, value = str(book_id), on
+    elif kind in ("saved", "tried") and valid_idea and type(on) is bool:
+        item, value = f"{book_id}/{idea}", on
+    else:
+        return problem("Invalid reading action.", 400)
+
+    with database() as db:
+        if value is False:
+            db.execute("DELETE FROM reading_state WHERE user_id = ? AND kind = ? AND item = ?",
+                       (OWNER, kind, item))
+        else:
+            db.execute(
+                "INSERT INTO reading_state VALUES (?, ?, ?, ?) "
+                "ON CONFLICT (user_id, kind, item) DO UPDATE SET value = excluded.value",
+                (OWNER, kind, item, json.dumps(value)),
+            )
+    return jsonify(ok=True)
+
+
+if __name__ == "__main__":
+    if len(os.getenv("MARGINALIA_PASSWORD", "")) < 16 or len(app.config["SECRET_KEY"] or "") < 32:
+        raise SystemExit("Set MARGINALIA_PASSWORD (16+ characters) and MARGINALIA_SECRET (32+ characters).")
+    init_database()
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "3000")))
