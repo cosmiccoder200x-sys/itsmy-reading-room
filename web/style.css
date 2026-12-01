@@ -34,7 +34,7 @@ svg {width:20px;height:20px;flex:none;vertical-align:middle}
 .topbar {position:sticky;top:0;z-index:4;background:var(--nav);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
 .top-inner {max-width:1280px;padding:0 28px;margin:auto;min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative}
 .brand {display:flex;align-items:center;gap:10px;font:600 1.42rem var(--serif);letter-spacing:-.045em;color:var(--ink)}
-.brand img {display:block}
+.brand img {display:block;flex:none}
 nav {display:flex;align-items:center;gap:5px}
 nav a {display:flex;align-items:center;gap:7px;padding:9px 13px;min-height:44px;border-radius:9px;color:var(--muted);font-size:.91rem;font-weight:600;white-space:nowrap}
 nav a:hover,nav a[aria-current] {background:var(--soft);color:var(--accent)}

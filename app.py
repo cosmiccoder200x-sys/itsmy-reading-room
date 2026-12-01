@@ -15,19 +15,24 @@ FIELDS = ("overview", "takeaway", "action")
 OWNER = "owner"
 ASSETS = {"app.js", "style.css", "icon.svg"}
 
+def reading_room_setting(name, default=None):
+    # Reuse settings from existing installations until their names are updated.
+    return os.getenv(f"READING_ROOM_{name}", os.getenv(f"MARGINALIA_{name}", default))
+
+
 app = Flask(__name__, static_folder=None)
 app.config.update(
-    SECRET_KEY=os.getenv("MARGINALIA_SECRET"),
+    SECRET_KEY=reading_room_setting("SECRET"),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Strict",
-    SESSION_COOKIE_SECURE=os.getenv("MARGINALIA_SECURE_COOKIE", "0") == "1",
+    SESSION_COOKIE_SECURE=reading_room_setting("SECURE_COOKIE", "0") == "1",
     MAX_CONTENT_LENGTH=16_000,
 )
 
 
 def database():
     if "db" not in g:
-        path = os.getenv("MARGINALIA_DB", str(ROOT / "reading.sqlite3"))
+        path = reading_room_setting("DB", str(ROOT / "reading.sqlite3"))
         g.db = sqlite3.connect(path, timeout=10)
         g.db.row_factory = sqlite3.Row
     return g.db
@@ -78,7 +83,7 @@ def home():
     if request.method == "POST":
         if not local_origin():
             return problem("Invalid request origin.", 403)
-        password = os.getenv("MARGINALIA_PASSWORD", "")
+        password = reading_room_setting("PASSWORD", "")
         password_input = request.form.get("password", "")
         if password and hmac.compare_digest(password_input.encode(), password.encode()):
             session.clear()
@@ -88,8 +93,8 @@ def home():
     return (
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<title>Sign in · Marginalia</title><link rel="stylesheet" href="/style.css">'
-        '<main><section class="page-head"><h1>Marginalia</h1>'
+        '<title>Sign in · ItsMy Reading Room</title><link rel="stylesheet" href="/style.css">'
+        '<main><section class="page-head"><h1>ItsMy Reading Room</h1>'
         '<p>Sign in to your private reading room.</p></section>'
         '<form method="post" class="panel login-form"><label for="password">Password</label>'
         '<input type="password" autocomplete="current-password" id="password" name="password" required>'
@@ -166,7 +171,7 @@ def api(route):
 
 
 if __name__ == "__main__":
-    if len(os.getenv("MARGINALIA_PASSWORD", "")) < 16 or len(app.config["SECRET_KEY"] or "") < 32:
-        raise SystemExit("Set MARGINALIA_PASSWORD (16+ characters) and MARGINALIA_SECRET (32+ characters).")
+    if len(reading_room_setting("PASSWORD", "")) < 16 or len(app.config["SECRET_KEY"] or "") < 32:
+        raise SystemExit("Set READING_ROOM_PASSWORD (16+ characters) and READING_ROOM_SECRET (32+ characters).")
     init_database()
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", "3000")))

@@ -28,9 +28,9 @@ async function route(request, env) {
   const path = url.pathname;
   if (!path.startsWith('/api/')) return problem('Page not found.', 404);
   const user = request.headers.get('oai-authenticated-user-id');
-  if (!user) return problem('Sign in to your private reading room.', 401);
+  if (!user) return json({error: 'Sign in to your reading room.', signIn: 'chatgpt'}, 401);
   const email = request.headers.get('oai-authenticated-user-email')?.toLowerCase();
-  const admin = Boolean(email && email === env.MARGINALIA_ADMIN_EMAIL?.toLowerCase());
+  const admin = Boolean(email && email === env.READING_ROOM_ADMIN_EMAIL?.toLowerCase());
   const db = env.DB;
 
   if (request.method === 'GET' && path === '/api/library') {
