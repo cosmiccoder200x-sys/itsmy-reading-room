@@ -76,7 +76,12 @@ async function request(path, data) {
     body: JSON.stringify(data)
   } : {});
   const payload = await response.json();
-  if (!response.ok) throw new Error(payload.error || 'Something went wrong. Try again.');
+  if (!response.ok) {
+    const error = new Error(payload.error || 'Something went wrong. Try again.');
+    error.status = response.status;
+    error.signIn = payload.signIn;
+    throw error;
+  }
   return payload;
 }
 
@@ -475,9 +480,16 @@ try {
   editLink.hidden = !admin;
   route();
 } catch (error) {
-  main.innerHTML = heading('Reading room unavailable', esc(error.message)) +
-    '<button type="button" class="button secondary" id="retry">Retry</button>';
-  document.getElementById('retry').addEventListener('click', () => location.reload());
+  if (error.status === 401) {
+    const action = error.signIn === 'chatgpt'
+      ? '<a class="button primary" href="/signin-with-chatgpt?return_to=%2F" target="_top">Continue with ChatGPT</a>'
+      : '<a class="button primary" href="/">Sign in</a>';
+    main.innerHTML = heading('Sign in to ItsMy Reading Room', 'Open your books and pick up where you left off.') + action;
+  } else {
+    main.innerHTML = heading('Reading room unavailable', esc(error.message)) +
+      '<button type="button" class="button secondary" id="retry">Retry</button>';
+    document.getElementById('retry').addEventListener('click', () => location.reload());
+  }
 } finally {
   main.removeAttribute('aria-busy');
 }

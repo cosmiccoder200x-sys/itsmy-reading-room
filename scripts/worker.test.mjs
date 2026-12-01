@@ -35,7 +35,9 @@ function fixture() {
 
 test('loads the complete source-grounded catalog with owner-only API access', async () => {
   const fetch = fixture();
-  assert.equal((await fetch('/api/library', {user: null})).status, 401);
+  const signedOut = await fetch('/api/library', {user: null});
+  assert.equal(signedOut.status, 401);
+  assert.equal((await signedOut.json()).signIn, 'chatgpt');
   const r = await fetch('/api/library');
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('Cache-Control'), 'no-store');
