@@ -30,11 +30,11 @@ createServer(async (req, res) => {
     }
     const response = await worker.fetch(new Request(new URL(req.url, origin), init), {
       DB: {prepare: bind},
-      MARGINALIA_ADMIN_EMAIL: 'preview@local.test'
+      READING_ROOM_ADMIN_EMAIL: 'preview@local.test'
     });
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(Buffer.from(await response.arrayBuffer()));
   } catch {
     res.writeHead(500).end('Preview error');
   }
-}).listen(port, '0.0.0.0', () => console.log('Marginalia preview on port ' + port));
+}).listen(port, '0.0.0.0', () => console.log('ItsMy Reading Room preview on port ' + port));

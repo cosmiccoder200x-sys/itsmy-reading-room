@@ -3,6 +3,8 @@ const themeButton = document.getElementById('theme');
 const navigation = document.getElementById('navigation');
 const editLink = document.getElementById('edit-guides');
 const notice = document.getElementById('notice');
+const themeKey = 'reading-room-theme';
+const previousThemeKey = 'marginalia-theme';
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const readingModes = [2, 5, 15];
 const topics = ['Practice', 'Judgment', 'Mind', 'Relationships', 'Influence'];
@@ -41,7 +43,14 @@ navigation.innerHTML = list.map(({page, label}) =>
 
 function paintTheme() {
   let preference;
-  try { preference = localStorage.getItem('marginalia-theme'); } catch {}
+  try {
+    preference = localStorage.getItem(themeKey);
+    if (!preference) {
+      preference = localStorage.getItem(previousThemeKey);
+      if (preference) localStorage.setItem(themeKey, preference);
+    }
+    localStorage.removeItem(previousThemeKey);
+  } catch {}
   const dark = preference ? preference === 'dark' : systemTheme.matches;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   themeButton.innerHTML = icon(dark ? 'sun' : 'moon');
@@ -50,7 +59,7 @@ function paintTheme() {
 }
 themeButton.addEventListener('click', () => {
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('marginalia-theme', theme); } catch {}
+  try { localStorage.setItem(themeKey, theme); } catch {}
   paintTheme();
   document.documentElement.dataset.theme = theme;
   themeButton.innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
@@ -352,7 +361,7 @@ function route(focus = false) {
     else main.innerHTML = heading('Guide unavailable', 'Choose an available guide from the bookshelf.') +
       '<a class="button secondary" href="#library">Open bookshelf</a>';
   } else home();
-  document.title = (main.querySelector('h1')?.textContent || 'Reading room') + ' · Marginalia';
+  document.title = (main.querySelector('h1')?.textContent || 'Reading room') + ' · ItsMy Reading Room';
   if (focus) {
     scrollTo(0, 0);
     main.focus({preventScroll: true});

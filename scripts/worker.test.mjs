@@ -14,7 +14,7 @@ function fixture() {
       run: async () => database.prepare(sql).run(...params)
     };
   }
-  const env = {DB: {prepare}, MARGINALIA_ADMIN_EMAIL: 'owner@example.test'};
+  const env = {DB: {prepare}, READING_ROOM_ADMIN_EMAIL: 'owner@example.test'};
   return (path, {user = 'owner', data, origin = 'https://reading.test'} = {}) => {
     const headers = new Headers();
     if (user) {
