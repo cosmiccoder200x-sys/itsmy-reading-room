@@ -5,7 +5,7 @@ const editLink = document.getElementById('edit-guides');
 const notice = document.getElementById('notice');
 const themeKey = 'reading-room-theme';
 const previousThemeKey = 'marginalia-theme';
-const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+const themeColor = document.querySelector('meta[name=theme-color]');
 const readingModes = [2, 5, 15];
 const topics = ['Practice', 'Judgment', 'Mind', 'Relationships', 'Influence'];
 
@@ -41,7 +41,16 @@ let progressWrites = Promise.resolve();
 navigation.innerHTML = list.map(({page, label}) =>
   `<a href="#${page}">${icon(page)}<span>${label}</span></a>`).join('');
 
-function paintTheme() {
+function paintTheme(theme) {
+  const dark = theme === 'dark';
+  document.documentElement.dataset.theme = theme;
+  themeColor?.setAttribute('content', dark ? '#090b15' : '#fbfaf7');
+  themeButton.innerHTML = icon(dark ? 'sun' : 'moon');
+  themeButton.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  themeButton.title = themeButton.getAttribute('aria-label');
+}
+
+function loadTheme() {
   let preference;
   try {
     preference = localStorage.getItem(themeKey);
@@ -51,23 +60,14 @@ function paintTheme() {
     }
     localStorage.removeItem(previousThemeKey);
   } catch {}
-  const dark = preference ? preference === 'dark' : systemTheme.matches;
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  themeButton.innerHTML = icon(dark ? 'sun' : 'moon');
-  themeButton.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-  themeButton.title = themeButton.getAttribute('aria-label');
+  return preference === 'light' ? 'light' : 'dark';
 }
 themeButton.addEventListener('click', () => {
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   try { localStorage.setItem(themeKey, theme); } catch {}
-  paintTheme();
-  document.documentElement.dataset.theme = theme;
-  themeButton.innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
-  themeButton.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-  themeButton.title = themeButton.getAttribute('aria-label');
+  paintTheme(theme);
 });
-systemTheme.addEventListener('change', paintTheme);
-paintTheme();
+paintTheme(loadTheme());
 
 async function request(path, data) {
   const response = await fetch('/api/' + path, data ? {
@@ -102,20 +102,30 @@ function markButton(kind, book, idea, compact = false) {
     ${icon(kind === 'tried' ? 'check' : 'saved')}${compact ? '' : label}</button>`;
 }
 
-function jacket(book) {
-  return `<div class="jacket palette-${book.id % 8}" aria-hidden="true">
-    <span class="jacket-name">${esc(book.title)}</span>
-    <span class="jacket-author">${book.topicGuide ? 'Topic guide' : esc(book.author)}</span>
-    <i></i></div>`;
+const artPalettes = [['#e8432e','#fbd24a','#1b2b8f','#f6efe0'], ['#1b3fd1','#ff8fb1','#fbd24a','#f6efe0'],
+  ['#f6efe0','#e8432e','#101010','#1b3fd1'], ['#18a066','#fbd24a','#101010','#f6efe0'],
+  ['#ff8fb1','#1b3fd1','#f6efe0','#101010'], ['#fbd24a','#e8432e','#1b3fd1','#101010']];
+function art(id) {
+  const [bg, a, b, c] = artPalettes[id % 6];
+  const shapes = [
+    `<circle cx="100" cy="120" r="78" fill="${a}"/><circle cx="140" cy="190" r="34" fill="${b}"/><rect y="236" width="200" height="14" fill="${c}"/>`,
+    `<path d="M20 280V130a80 80 0 0 1 160 0V280z" fill="${a}"/><circle cx="100" cy="112" r="30" fill="${b}"/><rect x="20" y="200" width="160" height="10" fill="${c}"/><rect x="20" y="222" width="160" height="10" fill="${c}"/>`,
+    `<path d="M0 0h100a100 100 0 0 1-100 100z" fill="${a}"/><path d="M200 140a100 100 0 0 0-100 100h100z" fill="${b}"/><circle cx="50" cy="210" r="40" fill="${c}"/><rect x="110" y="30" width="70" height="70" fill="${c}"/>`,
+    `<polygon points="0,280 100,40 200,280" fill="${a}"/><polygon points="60,280 100,170 140,280" fill="${b}"/><circle cx="150" cy="60" r="24" fill="${c}"/>`,
+    [[92, a], [68, b], [44, c], [20, bg]].map(([r, fill]) => `<circle cx="100" cy="140" r="${r}" fill="${fill}"/>`).join(''),
+    `<path d="M0 140a100 100 0 0 1 200 0z" fill="${a}"/><path d="M0 140h200a100 100 0 0 1-200 0z" fill="${b}"/><rect x="88" y="40" width="24" height="200" fill="${c}"/>`
+  ];
+  return `<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="280" fill="${bg}"/>${shapes[(Math.floor(id / 6) + id) % 6]}</svg>`;
 }
+const jacket = book => `<div class="jacket" aria-hidden="true">${art(book.id)}</div>`;
 
 function card(book) {
   return `<article class="book-card">
     <a class="book-link" href="${href(book)}">
       ${jacket(book)}
-      <div class="book-info"><span class="category">${esc(book.theme)}</span>
-        <h3>${esc(book.title)}</h3><p>${esc(book.author)}</p>
-        <span class="meta">${book.ideas.length} ideas${book.topicGuide ? ' · Topic guide' : ''}</span>
+      <div class="book-info"><h3>${esc(book.title)}</h3>
+        <p>${esc(book.theme)}</p>
+        <span class="meta">${book.ideas.length} ideas</span>
       </div>
     </a>${markButton('favorite', book, 0, true)}</article>`;
 }
@@ -124,9 +134,11 @@ function heading(title, text) {
   return `<section class="page-head"><h1>${title}</h1><p>${text}</p></section>`;
 }
 
-const shortcuts = [
-  ['Handle pressure', 'contest pressure'], ['Build a skill', 'deliberate practice'],
-  ['Decide whether to quit', 'quit'], ['Navigate a tense conversation', 'conflict']
+const tiles = [
+  ['Handle pressure', 'Focus and self-talk', 'contest pressure'],
+  ['Build a skill', 'Deliberate practice', 'deliberate practice'],
+  ['Decide whether to quit', 'Grit and trade-offs', 'quit'],
+  ['Have a tense conversation', 'Listen before you solve', 'conflict']
 ];
 const clusters = {
   'contest pressure': 'focus overthinking performance self-talk',
@@ -139,9 +151,9 @@ const clusters = {
 };
 
 function searchBox() {
-  return `<div class="search-wrap">${icon('search')}<label class="sr-only" for="search">Search books and advice</label>
-    <input type="search" id="search" placeholder="Search books, ideas, or a situation…" value="${esc(query)}" autocomplete="off">
-    <kbd aria-hidden="true">/</kbd></div>`;
+  return `<form class="search-wrap" role="search" data-search>${icon('search')}<label class="sr-only" for="search">Search books and advice</label>
+    <input type="search" id="search" aria-controls="results" enterkeyhint="search" placeholder="Search books, ideas, or a situation…" value="${esc(query)}" autocomplete="off">
+    <kbd aria-hidden="true">/</kbd></form>`;
 }
 
 function topicButtons() {
@@ -183,9 +195,9 @@ function searchResults() {
   ).join('')}</div>` : '<div class="empty"><h3>No matching advice</h3><p>Try a shorter phrase or choose All topics.</p><button type="button" class="button secondary" data-clear>Clear filters</button></div>';
 }
 
-function browse() {
+function browse(withSearch = true) {
   return `<section id="browse" class="browse">
-    ${searchBox()}${topicButtons()}
+    ${withSearch ? searchBox() : ''}${topicButtons()}
     <p class="result-count" id="result-count" role="status"></p><div id="results"></div>
   </section>`;
 }
@@ -194,28 +206,30 @@ function home() {
   const progress = state['progress:resume'];
   const featured = find(progress?.book) ?? books[0];
   const index = progress?.idea ?? 0;
-  const art = [find(17), find(1), find(0)];
+  const total = featured.ideas.length;
+  const percent = Math.round((index + 1) / total * 100);
+  const ideas = books.reduce((n, book) => n + book.ideas.length, 0);
+  const hour = new Date().getHours();
+  const when = hour < 12 ? 'this morning' : hour < 18 ? 'today' : 'tonight';
+  const fan = [books[(featured.id + 5) % books.length], featured, books[(featured.id + 11) % books.length]];
   main.innerHTML = `<section class="hero">
     <div class="hero-text">
-      <p class="hero-kicker">Your private reading room</p>
-      <h1>Good ideas, <br>close at hand.</h1>
-      <p>Find the idea you need, read a short guide, or try one practical exercise.</p>
-      <a class="button hero-button" href="#library">${icon('search')} Explore the bookshelf</a>
+      <h1>Find the idea you need ${when}.</h1>
+      <p class="lede">${ideas} short ideas from ${books.length} books. Search by what you are dealing with, then read for two minutes.</p>
+      ${searchBox()}
+      <div class="shortcuts">${tiles.map(([label, , value]) =>
+        `<button class="chip" type="button" data-query="${esc(value)}">${esc(label)}</button>`).join('')}</div>
     </div>
-    <div class="hero-art" aria-hidden="true">${art.map(jacket).join('')}</div>
+    <div class="fan" aria-hidden="true">${fan.map((book, i) => `<div class="f f${i}">${art(book.id)}</div>`).join('')}</div>
   </section>
   <section class="resume">
-    <div class="resume-icon">${icon('library')}</div>
-    <div class="resume-text"><span class="category">${progress ? 'Continue reading' : 'Start here'}</span>
-      <h2>${esc(featured.title)}</h2><p>${progress ? 'Idea ' + (index + 1) + ' of ' + featured.ideas.length + ' · ' : ''}${esc(featured.ideas[index])}</p></div>
-    <a class="button secondary" href="${href(featured, index, progress?.minutes)}">${progress ? 'Resume reading' : 'Open guide'}</a>
+    <div class="resume-cover" aria-hidden="true">${art(featured.id)}</div>
+    <div class="resume-text"><p>${progress ? 'Continue reading' : 'Start here'}: ${esc(featured.title)}</p>
+      <h2>${esc(featured.ideas[index])}</h2>
+      <div class="meter" role="img" aria-label="Idea ${index + 1} of ${total}"><i style="width:${percent}%"></i></div></div>
+    <a class="button amber" href="${href(featured, index, progress?.minutes)}">${progress ? 'Resume' : 'Open guide'}</a>
   </section>
-  <section class="room-topics"><h2>Find advice for a situation</h2>
-    <div class="shortcuts">${shortcuts.map(([label, value]) =>
-      `<button class="chip" type="button" data-query="${esc(value)}">${esc(label)}</button>`).join('')}
-    </div>
-  </section>
-  <div class="section-title"><h2>Bookshelf</h2><a href="#library">View all guides</a></div>${browse()}`;
+  <div class="section-title"><h2>On the shelf</h2><a href="#library">View all guides</a></div>${browse(false)}`;
   searchResults();
 }
 
@@ -250,7 +264,7 @@ function reader(book, index, mode) {
           `<a class="chip" href="${href(book, index, minutes)}" ${mode === minutes ? 'aria-current="true"' : ''}>${minutes} min</a>`
         ).join('')}</div>
         <section class="feature-note">
-          <p class="category">Memorable advice · Editorial takeaway</p><p class="takeaway">${esc(book.takeaway)}</p>
+          <p class="category">Editorial takeaway</p><p class="takeaway">${esc(book.takeaway)}</p>
         </section>
         <section class="panel idea">
           <div class="idea-progress"><span class="category">Idea ${index + 1} of ${book.ideas.length}</span>
@@ -366,7 +380,7 @@ function route(focus = false) {
     else main.innerHTML = heading('Guide unavailable', 'Choose an available guide from the bookshelf.') +
       '<a class="button secondary" href="#library">Open bookshelf</a>';
   } else home();
-  document.title = (main.querySelector('h1')?.textContent || 'Reading room') + ' · ItsMy Reading Room';
+  document.title = (page === 'home' ? 'Reading room' : main.querySelector('h1')?.textContent || 'Reading room') + ' · ItsMy Reading Room';
   if (focus) {
     scrollTo(0, 0);
     main.focus({preventScroll: true});
@@ -376,7 +390,11 @@ function route(focus = false) {
 function searchFor(value) {
   query = value;
   topic = 'All';
-  const focusSearch = () => document.getElementById('search')?.focus();
+  const focusSearch = () => {
+    const box = document.getElementById('search');
+    box?.focus();
+    box?.setSelectionRange(box.value.length, box.value.length);
+  };
   if (location.hash !== '#library') {
     window.addEventListener('hashchange', focusSearch, {once:true});
     location.hash = '#library';
@@ -446,6 +464,11 @@ main.addEventListener('click', async event => {
 });
 
 main.addEventListener('submit', async event => {
+  if (event.target.hasAttribute('data-search')) {
+    event.preventDefault();
+    if (main.dataset.page !== 'library' && query.trim()) searchFor(query);
+    return;
+  }
   if (event.target.id !== 'editor') return;
   event.preventDefault();
   const form = event.target;
